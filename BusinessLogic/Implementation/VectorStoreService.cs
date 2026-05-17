@@ -14,21 +14,17 @@ namespace AICoachService.BusinessLogic.Implementation
             _embeddingService = embeddingService;
         }
 
-        public async Task StoreActivityLogAsync(
-            Guid userId,
-            Guid activityId,
-            string content)
+        public async Task StoreActivityLogAsync(Guid userId,
+            Guid activityId, string content)
         {
             // Generate embedding
-            var embedding =
-                await _embeddingService
-                    .GenerateEmbeddingAsync(content);
+            var embedding = await _embeddingService.GenerateEmbeddingAsync(content);
 
             var payload = new
             {
                 ids = new[]
-                {
-                Guid.NewGuid().ToString()
+                {               
+                    Guid.NewGuid().ToString()
             },
                 documents = new[]
                 {
@@ -53,14 +49,10 @@ namespace AICoachService.BusinessLogic.Implementation
                 payload);
         }
 
-        public async Task<List<string>> SearchRelevantLogsAsync(
-            Guid userId,
-            string question)
+        public async Task<List<string>> SearchRelevantLogsAsync(Guid userId, string question)
         {
             // Convert question to embedding
-            var questionEmbedding =
-                await _embeddingService
-                    .GenerateEmbeddingAsync(question);
+            var questionEmbedding = await _embeddingService.GenerateEmbeddingAsync(question);
 
             var payload = new
             {
@@ -72,22 +64,16 @@ namespace AICoachService.BusinessLogic.Implementation
                 n_results = 5
             };
 
-            var response =
-                await _httpClient.PostAsJsonAsync(
-                    "/api/v1/collections/activity-logs/query",
-                    payload);
+            var response = await _httpClient.PostAsJsonAsync(
+                    "/api/v1/collections/activity-logs/query", payload);
 
-            var json =
-                await response.Content.ReadAsStringAsync();
+            var json = await response.Content.ReadAsStringAsync();
 
-            using var document =
-                JsonDocument.Parse(json);
+            using var document = JsonDocument.Parse(json);
 
             var logs = new List<string>();
 
-            var documents =
-                document.RootElement
-                    .GetProperty("documents")[0];
+            var documents = document.RootElement.GetProperty("documents")[0];
 
             foreach (var item in documents.EnumerateArray())
             {

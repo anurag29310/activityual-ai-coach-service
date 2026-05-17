@@ -3,7 +3,7 @@ using AICoachService.DTOs;
 
 namespace AICoachService.BusinessLogic.Implementation
 {
-    public class CoachService
+    public class CoachService : ICoachService
     {
         private readonly IVectorStoreService _vectorStoreService;
         private readonly IOllamaService _ollamaService;
@@ -16,21 +16,14 @@ namespace AICoachService.BusinessLogic.Implementation
             _ollamaService = ollamaService;
         }
 
-        public async Task<CoachResponse> AskQuestionAsync(
-            CoachQuestionRequest request)
+        public async Task<CoachResponse> AskCoachAsync(CoachQuestionRequest request)
         {
             // Retrieve relevant logs automatically
-            var logs =
-                await _vectorStoreService.SearchRelevantLogsAsync(
-                    request.UserId,
-                    request.Question);
+            var logs = await _vectorStoreService.SearchRelevantLogsAsync(request.UserId, request.Question);
 
-            var prompt =
-                BuildPrompt(request.Question, logs);
+            var prompt = BuildPrompt(request.Question, logs);
 
-            var answer =
-                await _ollamaService
-                    .GenerateResponseAsync(prompt);
+            var answer = await _ollamaService.GenerateResponseAsync(prompt);
 
             return new CoachResponse
             {
