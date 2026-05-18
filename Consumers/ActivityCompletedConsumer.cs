@@ -12,21 +12,42 @@ namespace AiCoach.Consumers
     public class ActivityCompletedConsumer : BackgroundService
     {
         private readonly IServiceProvider _serviceProvider;
+        private readonly IConfiguration _configuration;
 
-        public ActivityCompletedConsumer(IServiceProvider serviceProvider)
+
+        public ActivityCompletedConsumer(IServiceProvider serviceProvider, IConfiguration configuration)
         {
             _serviceProvider = serviceProvider;
+            _configuration = configuration;
         }
 
 
         protected override async Task ExecuteAsync(CancellationToken stoppingToken)
         {
+            string rabitMQ = _configuration.GetSection("RabbitMq")["Host"]!;
+
             var factory = new ConnectionFactory()
             {
-                HostName = "localhost"
+                HostName = rabitMQ
             };
 
-            var connection = await factory.CreateConnectionAsync();
+            IConnection? connection = null;
+            while (connection == null)
+            {
+                try
+                {
+                    connection =
+                        await factory.CreateConnectionAsync();
+                }
+                catch
+                {
+                    Console.WriteLine(
+                        "RabbitMQ not ready. Retrying...");
+
+                    await Task.Delay(5000);
+                }
+            }
+
 
             var channel = await connection.CreateChannelAsync();
 

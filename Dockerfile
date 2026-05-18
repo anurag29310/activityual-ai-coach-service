@@ -1,30 +1,24 @@
-FROM mcr.microsoft.com/dotnet/aspnet:8.0 AS base
-
-WORKDIR /app
-
-EXPOSE 8080
-
 FROM mcr.microsoft.com/dotnet/sdk:8.0 AS build
-
-ARG BUILD_CONFIGURATION=Release
 
 WORKDIR /src
 
-COPY ["AICoachService.csproj", "."]
-
-RUN dotnet restore "./AICoachService.csproj"
-
 COPY . .
 
-RUN dotnet publish "./AICoachService.csproj" \
-    -c $BUILD_CONFIGURATION \
+WORKDIR /src/AICoachService
+
+RUN dotnet restore "AICoachService.csproj"
+
+RUN dotnet publish "AICoachService.csproj" \
+    -c Release \
     -o /app/publish \
     /p:UseAppHost=false
 
-FROM base AS final
+FROM mcr.microsoft.com/dotnet/aspnet:8.0
 
 WORKDIR /app
 
 COPY --from=build /app/publish .
+
+EXPOSE 8080
 
 ENTRYPOINT ["dotnet", "AICoachService.dll"]
